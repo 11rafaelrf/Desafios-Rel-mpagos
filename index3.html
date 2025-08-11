@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Desafio Final - Jogos</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- anime.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+  <style>
+    /* Fonte moderna */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap');
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #2193b0, #6dd5ed);
+      color: #f0f8ff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 2rem 1rem;
+      transition: background 1s ease;
+    }
+
+    h1, h2 {
+      font-weight: 700;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    /* Menu */
+    #menu {
+      max-width: 360px;
+      margin: 0 auto;
+      background: rgba(0, 76, 153, 0.7);
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+      user-select: none;
+    }
+
+    #menu h1 {
+      font-size: 2.4rem;
+      margin-bottom: 2rem;
+      letter-spacing: 2px;
+    }
+
+    .menu-btn {
+      background: linear-gradient(135deg, #42a5f5, #1e88e5);
+      border: none;
+      font-weight: 600;
+      font-size: 1.25rem;
+      padding: 1rem 0;
+      border-radius: 8px;
+      box-shadow: 0 5px 15px rgba(30,136,229,0.6);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      color: white;
+      cursor: pointer;
+    }
+
+    .menu-btn:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 25px rgba(30,136,229,0.9);
+    }
+
+    .menu-btn:active {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(30,136,229,0.7);
+    }
+
+    /* Seções dos jogos */
+    section {
+      max-width: 480px;
+      margin: 1.5rem auto;
+      background: rgba(3, 169, 244, 0.85);
+      border-radius: 15px;
+      padding: 2rem 2.5rem;
+      box-shadow: 0 10px 30px rgba(3,169,244,0.6);
+      user-select: none;
+      transition: opacity 0.5s ease;
+    }
+
+    section.hidden {
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+      top: -10000px;
+    }
+
+    /* Jogo da Velha */
+    #tabuleiro {
+      display: grid;
+      grid-template-columns: repeat(3, 110px);
+      gap: 12px;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+
+    #tabuleiro button {
+      background: linear-gradient(135deg, #64b5f6, #1e88e5);
+      border: none;
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: white;
+      border-radius: 15px;
+      box-shadow: 0 6px 18px rgba(30, 136, 229, 0.7);
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      cursor: pointer;
+      user-select: none;
+      height: 110px;
+      width: 110px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #tabuleiro button:hover:not(:disabled) {
+      background: linear-gradient(135deg, #1e88e5, #42a5f5);
+      transform: scale(1.05);
+      box-shadow: 0 10px 25px rgba(30, 136, 229, 0.9);
+    }
+
+    #tabuleiro button:disabled {
+      cursor: default;
+      opacity: 0.75;
+    }
+
+    /* Animação vitória */
+    .vencedor {
+      animation: piscar 1s infinite alternate;
+      color: #ffeb3b;
+      text-shadow: 0 0 8px #ffeb3b;
+    }
+
+    @keyframes piscar {
+      0% { color: #ffeb3b; text-shadow: 0 0 8px #ffeb3b; }
+      100% { color: #fbc02d; text-shadow: 0 0 20px #fbc02d; }
+    }
+
+    /* Status */
+    #statusJogo {
+      margin-top: 1.5rem;
+      font-size: 1.3rem;
+      font-weight: 600;
+      text-align: center;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.4);
+    }
+
+    /* Botão voltar */
+    .btn-secondary {
+      background: #1565c0 !important;
+      border: none !important;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(21,101,192,0.6);
+      transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+    .btn-secondary:hover {
+      background: #1e88e5 !important;
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(30,136,229,0.8);
+    }
+
+    /* Quiz */
+    #quizContainer {
+      margin-top: 1rem;
+      text-align: center;
+    }
+
+    #quizContainer p {
+      font-size: 1.5rem;
+      margin-bottom: 1.2rem;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.4);
+    }
+
+    #opcoesQuiz button {
+      font-size: 1.1rem;
+      padding: 12px 0;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(33,150,243,0.5);
+      transition: background-color 0.3s ease;
+      color: white;
+      border: none;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    #opcoesQuiz button:hover {
+      background: #1e88e5;
+    }
+
+    #resultadoQuiz {
+      margin-top: 1rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffeb3b;
+      text-shadow: 1px 1px 5px #000;
+      min-height: 2rem;
+    }
+
+    /* Adivinhe o Número */
+    #adivinheNumero input {
+      font-size: 1.25rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(30,136,229,0.5);
+      text-align: center;
+    }
+    #adivinheNumero button#botaoChutar {
+      width: 100%;
+      font-weight: 700;
+      font-size: 1.2rem;
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(30,136,229,0.7);
+      transition: background-color 0.3s ease;
+    }
+    #adivinheNumero button#botaoChutar:hover {
+      background: #1e88e5;
+      transform: translateY(-3px);
+    }
+
+    #resultadoNumero {
+      margin-top: 1.2rem;
+      font-size: 1.3rem;
+      font-weight: 700;
+      min-height: 2rem;
+      text-shadow: 0 0 7px #ffeb3b;
+      color: #ffeb3b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Menu principal -->
+  <section id="menu" class="container text-center">
+    <h1 class="mb-4">🎮 Escolha um jogo</h1>
+    <div class="d-flex flex-column gap-3 mx-auto">
+      <button class="btn menu-btn" data-game="jogoDaVelha">Jogo da Velha</button>
+      <button class="btn menu-btn" data-game="quiz">Quiz de Perguntas</button>
+      <button class="btn menu-btn" data-game="adivinheNumero">Adivinhe o Número</button>
+    </div>
+  </section>
+
+  <!-- Jogo da Velha -->
+  <section id="jogoDaVelha" class="container hidden text-center">
+    <h2>Jogo da Velha</h2>
+    <div id="tabuleiro" aria-label="Tabuleiro do Jogo da Velha">
+      <!-- Casas serão preenchidas pelo JS -->
+    </div>
+    <p id="statusJogo" aria-live="polite"></p>
+    <button class="btn btn-secondary mt-4" id="voltarDoJogoDaVelha">Voltar ao Menu</button>
+  </section>
+
+  <!-- Quiz -->
+  <section id="quiz" class="container hidden text-center">
+    <h2>Quiz de Perguntas</h2>
+    <div id="quizContainer">
+      <p id="perguntaQuiz" aria-live="polite"></p>
+      <div id="opcoesQuiz" class="d-grid gap-3 mx-auto" style="max-width: 400px;"></div>
+    </div>
+    <p id="resultadoQuiz"></p>
+    <button class="btn btn-secondary mt-4" id="voltarDoQuiz">Voltar ao Menu</button>
+  </section>
+
+  <!-- Adivinhe o Número -->
+  <section id="adivinheNumero" class="container hidden text-center">
+    <h2>Adivinhe o Número</h2>
+    <p>Estou pensando em um número entre 1 e 100. Tente adivinhar!</p>
+    <input type="number" id="inputNumero" min="1" max="100" aria-label="Número para adivinhar" />
+    <button class="btn btn-primary mt-3" id="botaoChutar">Chutar</button>
+    <p id="resultadoNumero" aria-live="polite"></p>
+    <button class="btn btn-secondary mt-4" id="voltarDoAdivinhe">Voltar ao Menu</button>
+  </section>
+
+  <!-- Sons simples -->
+  <audio id="somClique" src="https://actions.google.com/sounds/v1/ui/click.ogg" preload="auto"></audio>
+  <audio id="somVitoria" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg" preload="auto"></audio>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // Sons
+    const somClique = document.getElementById('somClique');
+    const somVitoria = document.getElementById('somVitoria');
+
+    // Controle de telas
+    const menu = document.getElementById('menu');
+    const jogos = {
+      jogoDaVelha: document.getElementById('jogoDaVelha'),
+      quiz: document.getElementById('quiz'),
+      adivinheNumero: document.getElementById('adivinheNumero')
+    };
+
+    // Mostrar uma tela e esconder as outras
+    function mostrarTela(tela) {
+      menu.classList.add('hidden');
+      Object.values(jogos).forEach(sec => sec.classList.add('hidden'));
+      if(tela === 'menu') {
+        menu.classList.remove('hidden');
+        animarMenu();
+      } else {
+        jogos[tela].classList.remove('hidden');
+      }
+    }
+
+    // Animação do menu com anime.js
+    function animarMenu() {
+      anime({
+        targets: '#menu h1',
+        translateY: [-30, 0],
+        opacity: [0, 1],
+        duration: 900,
+        easing: 'easeOutExpo'
+      });
+      anime({
+        targets: '#menu button',
+        opacity: [0, 1],
+        delay: anime.stagger(150, {start: 600}),
+        translateX: [-50, 0],
+        easing: 'easeOutExpo'
+      });
+    }
+
+    // Eventos dos botões do menu para abrir jogos
+    document.querySelectorAll('.menu-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        somClique.play();
+        mostrarTela(btn.dataset.game);
+        if (btn.dataset.game === 'jogoDaVelha') iniciarJogoDaVelha();
+        if (btn.dataset.game === 'quiz') iniciarQuiz();
+        if (btn.dataset.game === 'adivinheNumero') iniciarAdivinhe();
+      });
+    });
+
+    // Voltar ao menu
+    document.getElementById('voltarDoJogoDaVelha').addEventListener('click', () => {
+      somClique.play();
+      mostrarTela('menu');
+    });
+    document.getElementById('voltarDoQuiz').addEventListener('click', () => {
+      somClique.play();
+      mostrarTela('menu');
+    });
+    document.getElementById('voltarDoAdivinhe').addEventListener('click', () => {
+      somClique.play();
+      mostrarTela('menu');
+    });
+
+    // ------- Jogo da Velha -------
+    const tabuleiro = document.getElementById('tabuleiro');
+    let vezX;
+    let tabuleiroEstado;
+    let botaoCasas = [];
+
+    function criarTabuleiro() {
+      tabuleiro.innerHTML = '';
+      botaoCasas = [];
+      for(let i = 0; i < 9; i++) {
+        const btn = document.createElement('button');
+        btn.setAttribute('data-cell', '');
+        btn.setAttribute('aria-label', `Casa ${i+1}`);
+        btn.classList.add('btn');
+        btn.classList.add('btn-outline-light');
+        tabuleiro.appendChild(btn);
+        botaoCasas.push(btn);
+      }
+    }
+
+    function iniciarJogoDaVelha() {
+      vezX = true;
+      tabuleiroEstado = Array(9).fill(null);
+      criarTabuleiro();
+      atualizarStatusJogo("Vez do jogador: X");
+      botaoCasas.forEach((cell, index) => {
+        cell.disabled = false;
+        cell.textContent = '';
+        cell.classList.remove('vencedor');
+        cell.onclick = () => {
+          if (tabuleiroEstado[index] === null) {
+            tabuleiroEstado[index] = vezX ? 'X' : 'O';
+            cell.textContent = tabuleiroEstado[index];
+            somClique.play();
+            if (verificarVencedor(tabuleiroEstado, tabuleiroEstado[index])) {
+              atualizarStatusJogo(`Jogador ${tabuleiroEstado[index]} venceu!`);
+              somVitoria.play();
+              mostrarVencedores();
+              botaoCasas.forEach(c => c.disabled = true);
+            } else if (tabuleiroEstado.every(c => c !== null)) {
+              atualizarStatusJogo('Empate!');
+            } else {
+              vezX = !vezX;
+              atualizarStatusJogo(`Vez do jogador: ${vezX ? 'X' : 'O'}`);
+            }
+          }
+        };
+      });
+    }
+
+    function atualizarStatusJogo(texto) {
+      const status = document.getElementById('statusJogo');
+      status.textContent = texto;
+      if(texto.includes('venceu')) {
+        status.classList.add('vencedor');
+      } else {
+        status.classList.remove('vencedor');
+      }
+    }
+
+    function verificarVencedor(tabuleiro, jogador) {
+      const combosVencedores = [
+        [0,1,2],[3,4,5],[6,7,8], // linhas
+        [0,3,6],[1,4,7],[2,5,8], // colunas
+        [0,4,8],[2,4,6]          // diagonais
+      ];
+      return combosVencedores.some(combo => combo.every(i => tabuleiro[i] === jogador));
+    }
+
+    function mostrarVencedores() {
+      const combosVencedores = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+      const vencedor = botaoCasas.findIndex((btn, i) => btn.textContent && verificarVencedor(tabuleiroEstado, btn.textContent));
+      for(const combo of combosVencedores) {
+        if(combo.every(i => tabuleiroEstado[i] === tabuleiroEstado[combo[0]] && tabuleiroEstado[i] !== null)) {
+          combo.forEach(i => botaoCasas[i].classList.add('vencedor'));
+          break;
+        }
+      }
+    }
+
+    // ------- Quiz -------
+    const perguntas = [
+      {
+        pergunta: "Qual a capital do Brasil?",
+        opcoes: ["Rio de Janeiro", "Brasília", "São Paulo", "Salvador"],
+        respostaCorreta: 1
+      },
+      {
+        pergunta: "Quem escreveu 'Dom Casmurro'?",
+        opcoes: ["Machado de Assis", "José de Alencar", "Clarice Lispector", "Jorge Amado"],
+        respostaCorreta: 0
+      },
+      {
+        pergunta: "Qual a fórmula da água?",
+        opcoes: ["CO2", "O2", "H2O", "NaCl"],
+        respostaCorreta: 2
+      }
+    ];
+    let indiceAtual = 0;
+
+    function iniciarQuiz() {
+      indiceAtual = 0;
+      mostrarPergunta();
+      document.getElementById('resultadoQuiz').textContent = '';
+    }
+
+    function mostrarPergunta() {
+      const p = perguntas[indiceAtual];
+      const perguntaEl = document.getElementById('perguntaQuiz');
+      const opcoesDiv = document.getElementById('opcoesQuiz');
+      const resultadoEl = document.getElementById('resultadoQuiz');
+
+      perguntaEl.textContent = p.pergunta;
+      resultadoEl.textContent = '';
+      opcoesDiv.innerHTML = '';
+
+      p.opcoes.forEach((opcao, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-outline-light';
+        btn.textContent = opcao;
+        btn.onclick = () => {
+          somClique.play();
+          if (i === p.respostaCorreta) {
+            resultadoEl.textContent = 'Resposta correta! 🎉';
+            resultadoEl.style.color = '#ffeb3b';
+          } else {
+            resultadoEl.textContent = 'Resposta errada! ❌';
+            resultadoEl.style.color = '#ff5252';
+          }
+          indiceAtual++;
+          if (indiceAtual < perguntas.length) {
+            setTimeout(mostrarPergunta, 1400);
+          } else {
+            setTimeout(() => {
+              resultadoEl.textContent = 'Fim do quiz! Obrigado por jogar! 😊';
+              resultadoEl.style.color = '#00e676';
+              opcoesDiv.innerHTML = '';
+            }, 1400);
+          }
+        };
+        opcoesDiv.appendChild(btn);
+      });
+    }
+
+    // ------- Adivinhe o Número -------
+    let numeroAleatorio;
+    let tentativas;
+
+    function iniciarAdivinhe() {
+      numeroAleatorio = Math.floor(Math.random() * 100) + 1;
+      tentativas = 0;
+      const resultado = document.getElementById('resultadoNumero');
+      resultado.textContent = '';
+      resultado.style.color = '#ffeb3b';
+      document.getElementById('inputNumero').value = '';
+    }
+
+    document.getElementById('botaoChutar').addEventListener('click', () => {
+      const chuteInput = document.getElementById('inputNumero');
+      const chute = Number(chuteInput.value);
+      const resultado = document.getElementById('resultadoNumero');
+
+      if (!chute || chute < 1 || chute > 100) {
+        alert('Digite um número entre 1 e 100!');
+        return;
+      }
+
+      tentativas++;
+      somClique.play();
+
+      if (chute === numeroAleatorio) {
+        resultado.textContent = `Parabéns! Você acertou em ${tentativas} tentativas! 🎉`;
+        resultado.style.color = '#00e676';
+        somVitoria.play();
+      } else if (chute < numeroAleatorio) {
+        resultado.textContent = 'Tente um número maior! ↑';
+        resultado.style.color = '#ffc107';
+      } else {
+        resultado.textContent = 'Tente um número menor! ↓';
+        resultado.style.color = '#ffc107';
+      }
+
+      chuteInput.value = '';
+      chuteInput.focus();
+    });
+
+    // Inicializa o menu com animação ao carregar
+    window.onload = () => {
+      mostrarTela('menu');
+    };
+  </script>
+
+</body>
+</html>

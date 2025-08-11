@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador - Gelo vs Água</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #f0f8ff;
+        }
+        .container {
+            margin-top: 40px;
+            max-width: 500px; /* largura máxima */
+        }
+        canvas {
+            max-width: 300px; /* reduz o tamanho do gráfico */
+            margin: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container text-center">
+        <h4 class="mb-4">Simulador: Gelo vs Água</h4>
+
+        <label for="temp" class="form-label">Temperatura Ambiente (°C)</label>
+        <input type="range" id="temp" class="form-range" min="-10" max="40" value="0" step="1" oninput="atualizarSimulacao()">
+        <p class="fw-bold">Temperatura atual: <span id="tempValor">0</span>°C</p>
+
+        <div class="card p-3 shadow-sm mb-3">
+            <canvas id="graficoPizza"></canvas>
+        </div>
+
+        <small class="text-muted">
+            <strong>Explicação:</strong> A temperaturas abaixo de 0°C, tudo é gelo.  
+            Conforme a temperatura aumenta, parte do gelo derrete virando água.
+        </small>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('graficoPizza').getContext('2d');
+
+        let grafico = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['Gelo', 'Água'],
+                datasets: [{
+                    data: [100, 0],
+                    backgroundColor: ['#1e90ff', '#87cefa'],
+                    borderColor: ['#104e8b', '#4682b4'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        function atualizarSimulacao() {
+            let temp = parseInt(document.getElementById('temp').value);
+            document.getElementById('tempValor').innerText = temp;
+
+            let gelo, agua;
+
+            if (temp < 0) {
+                gelo = 100;
+                agua = 0;
+            } else if (temp >= 0 && temp <= 10) {
+                gelo = 100 - (temp * 10);
+                agua = temp * 10;
+            } else {
+                gelo = 0;
+                agua = 100;
+            }
+
+            grafico.data.datasets[0].data = [gelo, agua];
+            grafico.update();
+        }
+    </script>
+</body>
+</html>
